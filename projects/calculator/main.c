@@ -9,7 +9,7 @@ int main(int argc, char *argv[]) {
     // If an expression is passed via command line arguments (e.g ./calculator "3+4*5")
     if (argc > 1) {
         result = eval(argv[1]);
-        printf("Result: %lf\n", result);
+        printf("Result: %g\n", result);
         return 0;
     }
 
@@ -42,7 +42,7 @@ int main(int argc, char *argv[]) {
 
         // Evaluates the result and prints it.
         result = eval(expression);
-        printf("Result: %lf\n", result);
+        printf("Result: %g\n", result);
     }
 
     return 0;
