@@ -22,6 +22,6 @@ double eval(const char *expression);
 void string_num_array_to_double_num_array(char original_array[500][500], double new_array[500], int size);
 void push_left_double(double arr[], int *max_size, int index_to_combine);
 void push_left_char(char arr[], int *max_size, int index_to_combine);
-void put_stuff_in_arrays(char num_arr[500][500], char operator_arr[], int *num_count, int *oper_count, const char *string);
+void put_stuff_in_arrays(double values[], char operator_arr[], int *num_count, int *oper_count, const char *string);
 
 #endif
