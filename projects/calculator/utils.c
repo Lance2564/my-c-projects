@@ -1,5 +1,6 @@
 #include "utils.h"
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -74,16 +75,62 @@ void put_stuff_in_arrays(char num_arr[500][500], char operator_arr[], int *num_c
     while (*string != '\0') {
         char current_char = *string; // current_char for better readability and speed
 
+        if (current_char == ' ' || current_char == '\n' || current_char == '\t') {
+            string++;
+            continue;
+        }
+
+        // time to handle brackets
+        if (current_char == '(') {
+            int recursion_depth = 1;        // How many bracketed expressions we're dealing with
+            const char *start = string + 1; // From where we start looking at numbers
+            const char *end = start;        // The end, currently set at start
+
+            // while loop to keep looping until the expression has been solved
+            while (*end != '\0' && recursion_depth > 0) {
+                if (*end == '(')
+                    recursion_depth++; // increases the recursion depth when a new bracket is found
+                else if (*end == ')')
+                    recursion_depth--; // decreases it if the closing bracket is found
+
+                if (recursion_depth > 0)
+                    end++; // increases the end till ) is found
+            }
+
+            size_t expr_length = end - start; // length of expression the bracketed expression
+            char bracket_expr[500];           // array to store that expression
+
+            // sets length of expression to the amount of bytes bracket__expr uses
+            if (expr_length >= sizeof(bracket_expr))
+                expr_length = sizeof(bracket_expr);
+
+            // copies everything from start, to bracket_expr
+            memcpy(bracket_expr, start, expr_length);
+            bracket_expr[expr_length] = '\0';
+
+            // Finds the result and stores it in num_array.
+            double sub_result = eval(bracket_expr);
+            snprintf(num_arr[*num_count], sizeof(bracket_expr), "%g", sub_result);
+
+            // sets string to end + 1, so that the rest of the expression can be calculated
+            string = end + 1;
+            continue;
+        }
+
         // since we're allowing negative numbers, this helps check if it's 5 * -4 or 5 - 4.
         bool is_num_sign = (valid_num(current_char)) && (*oper_count == *num_count);
 
-        // If it's the sign of a number, and the number is valid, i.e it's either a digit, a sign, or a decimal do the following while loop
+        /* If it's the sign of a number, and the number is valid, i.e
+        it's either a digit, a sign, or a decimal
+        do the following if block */
+
         if (is_num_sign && valid_num(current_char)) {
             // the digits in the number being worked on, helps keep track
             int digits_in_current_number = 0;
 
-            /* this while loop, loops through expression[i] for as long as expression[i] is a valid number
-            and stores it in an appropriate index, allowing support for multi-digit number */
+            /* this while loop, loops through *string for as long as *string
+            is a valid number and stores it in an appropriate index,
+            allowing support for multi-digit numbers */
 
             while (valid_num(*string))
                 num_arr[*num_count][digits_in_current_number++] = *(string++); // 1234
