@@ -13,7 +13,7 @@ int main(void) {
     char guess = '\0';
     int score = 0;
 
-    printf("Quiz Game!\n");
+    puts("Quiz Game!\n");
 
     for (int i = 0; i < question_count; i++) {
         printf("\n%s\n", questions[i]);
@@ -24,11 +24,10 @@ int main(void) {
 
         if (toupper(guess) == ans_key[i]) {
             score++;
-            printf("Correct!!\n");
+            puts("Correct!!");
         }
-        else {
-            printf("Invalid answer!\n");
-        }
+        else
+            puts("Invalid answer!");
     }
 
     printf("Your score is %d out of %d\n", score, question_count);

@@ -1,4 +1,6 @@
+#include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #define PRODUCT_COUNT (CANDY + 1)
 
@@ -10,8 +12,7 @@ typedef enum { ON = 1, OFF = 0 } State;
 // Function prototypes
 void print_instructions(void);
 int coin_value(char key);
-void deposit_cents(int *balance, char key);
-int try_purchase(int *balance, Product x);
+int try_purchase(int balance, Product x);
 int price_of(Product item);
 void print_name(Product item);
 
@@ -38,18 +39,19 @@ int main(void) {
         switch (command) {
             case '1':
                 printf("What sort of money would you like to deposit(refer to above guide) ");
-                scanf(" %c", &coin_key);
+                scanf("%c", &coin_key);
 
-                deposit_cents(&balance, coin_key); // Deposits the money into balance
-               
+                coin_cents = coin_value(coin_key); // Gets the value of q, p, etc.
+                balance += coin_cents;             // Adds that value to the balance
+
                 printf("You now have %d¢!\n", balance);
 
                 break;
             case '2':
-                printf("What would you like to buy?\n");
+                puts("What would you like to buy?");
                 scanf("%u", &selected_item);
 
-                try_purchase(&balance, selected_item); // Tries to purchase the items
+                balance = try_purchase(balance, selected_item); // Tries to purchase the items
 
                 printf("You have %d¢ left\n", balance); // Tells how much balance is left
                 break;
@@ -69,8 +71,7 @@ int main(void) {
 
                 pennies = remainder; // 1 so 1 penny, in total 1 quarter, 1 dime, 1 nickel, 1 penny
 
-                printf("Refunded extra change! You now have %d quarters, %d dimes, %d nickels, %d pennies.\nIn total you have %d¢\n",
-                        quarters, dimes, nickels, pennies, balance);
+                printf("Refunded extra change! You now have %d quarters, %d dimes, %d nickels, %d pennies.\nIn total you have %d¢\n", quarters, dimes, nickels, pennies, balance);
                 balance = 0;
                 break;
         }
@@ -78,15 +79,15 @@ int main(void) {
 }
 
 void print_instructions(void) {
-    printf("Welcome to the vending machine!\n");
-    printf("Basic functions: \n");
-    printf("lowercase x for exit, r for refund\n");
-    printf("q for quarter, d for dime, n for nickel, p for penny\n");
-    printf("1 for Cola, 2 for Chips, 3 for Candy!\n");
-    printf("Prices: \n");
-    printf("Cola: 125 cents (5 quarters)\n");
-    printf("Chips: 75 cents\n");
-    printf("Candy: 60 cents\n");
+    puts("Welcome to the vending machine!");
+    puts("Basic functions: ");
+    puts("lowercase x for exit, r for refund");
+    puts("q for quarter, d for dime, n for nickel, p for penny");
+    puts("1 for Cola, 2 for Chips, 3 for Candy!");
+    puts("Prices: ");
+    puts("Cola: 125 cents (5 quarters)");
+    puts("Chips: 75 cents");
+    puts("Candy: 60 cents");
 }
 
 int coin_value(char key) {
@@ -109,24 +110,22 @@ int coin_value(char key) {
     return x;
 }
 
-void deposit_cents(int *balance, char key) {
-    *balance += coin_value(key);
-}
-
-void try_purchase(int *balance, Product x) {
+int try_purchase(int balance, Product x) {
     if (stock[x] == 0) {
-        printf("Sold out!\n");
+        puts("Sold out!\n");
     }
-    else if (*balance < price_of(x)) {
-        printf("Not enough money!\n");
+    else if (balance < price_of(x)) {
+        puts("Not enough money!\n");
         printf("You need %d more", price_of(x) - balance);
     }
     else {
-        *balance -= price_of(x);
+        balance -= price_of(x);
         stock[x]--;
         printf("Enjoy your ");
         print_name(x);
     }
+
+    return balance;
 }
 
 int price_of(Product item) {
@@ -145,13 +144,24 @@ int price_of(Product item) {
 void print_name(Product item) {
     switch (item) {
         case COKE:
-            printf("coke\n");
+            puts("coke");
             break;
         case CHIPS:
-            printf("chips\n");
+            puts("chips");
             break;
         case CANDY:
-            printf("candy\n");
+            puts("candy");
             break;
     }
+}
+
+int get_int(const char *prompt) {
+    char input[256];
+
+    do {
+        printf("%s", prompt);
+        fgets(input, sizeof(input), stdin);
+    } while (!(isdigit(input[0])));
+
+    return atoi(input);
 }
